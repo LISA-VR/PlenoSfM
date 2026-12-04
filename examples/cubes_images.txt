@@ -1,0 +1,21 @@
+# Image list with two lines of data per image:
+#   IMAGE_ID, QW, QX, QY, QZ, TX, TY, TZ, CAMERA_ID, NAME, NAME_DISPARITY, NAME_MASK, MAX_DISPARITY
+#   (second line: empty)
+1 0 0 0 0 0 0 1 color/Image0001.png disparities/depth0001_13.png mask.png 13
+
+2 0 0 0 0 0 0 1 color/Image0002.png disparities/depth0002_13.png mask.png 13
+
+3 0 0 0 0 0 0 1 color/Image0003.png disparities/depth0003_13.png mask.png 13
+
+4 0 0 0 0 0 0 1 color/Image0004.png disparities/depth0004_13.png mask.png 13
+
+5 0 0 0 0 0 0 1 color/Image0005.png disparities/depth0005_13.png mask.png 13
+
+6 0 0 0 0 0 0 1 color/Image0006.png disparities/depth0006_13.png mask.png 13
+
+7 0 0 0 0 0 0 1 color/Image0007.png disparities/depth0007_13.png mask.png 13
+
+8 0 0 0 0 0 0 1 color/Image0008.png disparities/depth0008_13.png mask.png 13
+
+9 0 0 0 0 0 0 1 color/Image0009.png disparities/depth0009_13.png mask.png 13
+

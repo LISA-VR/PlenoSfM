@@ -207,9 +207,9 @@
                 </a>
               </span>
               <span class="link-block">
-                <a class="external-link button is-normal is-rounded is-dark" aria-disabled="true" style="cursor: default; opacity: 0.6">
+                <a href="https://github.com/LISA-VR/PlenoSfM" target="_blank" class="external-link button is-normal is-rounded is-dark">
                   <span class="icon"><i class="fab fa-github"></i></span>
-                  <span>Code (Coming Soon)</span>
+                  <span>Code</span>
                 </a>
               </span>
               </div>
@@ -332,6 +332,22 @@
   <div class="container is-max-desktop content">
     <h2 class="title is-3 has-text-centered">Results</h2>
 
+    <h3 class="title is-4">Fujita</h3>
+    <div class="columns is-vcentered">
+      <div class="column">
+        <figure class="has-text-centered">
+          <video src="static/videos/fujita_plenoptic.mp4" autoplay muted loop playsinline preload="metadata" style="width: 100%"></video>
+          <figcaption>Raw plenoptic images of Fujita (Raytrix R5), captured by a camera moving along an arc.</figcaption>
+        </figure>
+      </div>
+      <div class="column">
+        <figure class="has-text-centered">
+          <video src="static/videos/fujita_pointcloud.mp4" autoplay muted loop playsinline preload="metadata" style="width: 100%"></video>
+          <figcaption>Recovered camera positions (red) and point cloud.</figcaption>
+        </figure>
+      </div>
+    </div>
+
     <h3 class="title is-4">Camera poses</h3>
     <p class="has-text-justified">The method was evaluated on three natural datasets, captured by cameras on robotic stages (±0.1 mm), and two synthetic ones.</p>
     <table class="table is-narrow results-table">
@@ -384,6 +400,38 @@
       <li>Odometry: <a href="https://plenopticodometrydataset.github.io/" target="_blank">plenoptic odometry dataset</a></li>
     </ul>
     <p>All of LISA-VR's datasets are in the <a href="https://zenodo.org/communities/lisavr" target="_blank">LISA-VR Zenodo community</a>.</p>
+  </div>
+</section>
+
+<!-- Usage -->
+<section class="section hero is-light" id="Usage">
+  <div class="container is-max-desktop content">
+    <h2 class="title is-3 has-text-centered">Usage</h2>
+    <p class="has-text-justified">The code is on <a href="https://github.com/LISA-VR/PlenoSfM" target="_blank">GitHub</a>. It has two parts: the feature matcher <code>calib</code> (C++, in <code>matching/</code>) and the bundle adjustment <code>plenosfm.py</code> (Python, in <code>plenosfm/</code>). The <a href="https://github.com/LISA-VR/PlenoSfM#readme" target="_blank">README</a> describes every file format and option.</p>
+
+    <h3 class="title is-5">Building</h3>
+    <p>The matcher needs CMake 3.16 or later, a C++20 compiler and OpenCV 4.4 or later. The bundle adjustment needs Python 3 with NumPy and SciPy.</p>
+<pre><code>sudo apt install cmake g++ libopencv-dev
+git clone https://github.com/LISA-VR/PlenoSfM.git
+cd PlenoSfM/matching
+mkdir build &amp;&amp; cd build
+cmake ..
+make -j
+pip install -r ../../plenosfm/requirements.txt</code></pre>
+
+    <h3 class="title is-5">1. Disparity maps</h3>
+    <p class="has-text-justified">Each plenoptic image needs a disparity map, computed in the micro-image domain. The disparity maps of the paper were computed with the <a href="https://github.com/freerafiki/PlenopticToolbox2.0" target="_blank">Plenoptic Toolbox 2.0</a>; our own micro-image disparity estimation is described in <a href="https://lisa-vr.github.io/PlenoMultiview/" target="_blank">Multiview from Micro-Lens Image of Multi-Focused Plenoptic Camera</a>. The synthetic datasets <a href="https://zenodo.org/records/14728982" target="_blank">Cubes and Shapes</a> come with their disparity maps.</p>
+
+    <h3 class="title is-5">2. Feature matching between plenoptic images</h3>
+    <p class="has-text-justified">The inputs are <code>cameras.txt</code>, with the micro-image lattice and initial parameters of each camera, and <code>images.txt</code>, which gives for each image its disparity map, its micro-lens mask and the maximum disparity of the map. From the dataset folder:</p>
+<pre><code>calib -c cameras.txt -i images.txt \
+    -oc cameras_matched.txt -oi images_matched.txt -op points3D_matched.txt -cf -cm</code></pre>
+    <p class="has-text-justified">SIFT features are matched between the images inside the micro-lens mask. Each match is converted to its representative pixel, and redundant features and matches are merged (<code>-cf -cm</code>).</p>
+
+    <h3 class="title is-5">3. Bundle adjustment</h3>
+<pre><code>python plenosfm/plenosfm.py -c cameras_matched.txt -i images_matched.txt -p points3D_matched.txt \
+    -o model/ --alpha 20 --pitch</code></pre>
+    <p class="has-text-justified">The cameras are registered by RANSAC from the back-projected features. A loop then alternates outlier removal and the bundle adjustment of the plenoptic reprojection error, with \(\alpha_0 = 20\). <code>--pitch</code> distinguishes the micro-lens and micro-image diameters: depending on the dataset, it can prevent the rig from collapsing, so compare the recovered camera spacing with and without it. The final model is written to <code>model/final/</code>: the optimized plenoptic parameters, the poses and point cloud in COLMAP's text format, and the cameras in the format of the <a href="https://gitlab.com/mpeg-i-visual/rvs" target="_blank">Reference View Synthesizer</a>.</p>
   </div>
 </section>
 
