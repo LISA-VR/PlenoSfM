@@ -62,7 +62,17 @@
   <script defer src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
   <script defer src="static/js/fontawesome.all.min.js"></script>
   <script defer src="static/js/index.js"></script>
-  
+  <!-- Equations -->
+  <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']] } };</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+  <!-- The template colours links like body text; make links in the text sections visible. -->
+  <style>
+    .content a:not(.button), .subtitle a { color: #2563eb !important; text-decoration: underline; }
+    figure { max-width: 85%; margin-left: auto !important; margin-right: auto !important; }
+    figure figcaption { font-size: 0.9rem; font-style: italic; margin-top: 0.5rem; }
+    .results-table { margin-left: auto; margin-right: auto; width: auto !important; }
+    .results-table th, .results-table td { text-align: center !important; }
+  </style>
 </head>
 <body>
 
@@ -198,18 +208,6 @@
               </span>
               <span class="link-block">
                 <a class="external-link button is-normal is-rounded is-dark" aria-disabled="true" style="cursor: default; opacity: 0.6">
-                  <span class="icon"><i class="fas fa-file-pdf"></i></span>
-                  <span>Supplementary (Coming Soon)</span>
-                </a>
-              </span>
-              <span class="link-block">
-                <a class="external-link button is-normal is-rounded is-dark" aria-disabled="true" style="cursor: default; opacity: 0.6">
-                  <span class="icon"><i class="fas fa-file-pdf"></i></span>
-                  <span>Poster (Coming Soon)</span>
-                </a>
-              </span>
-              <span class="link-block">
-                <a class="external-link button is-normal is-rounded is-dark" aria-disabled="true" style="cursor: default; opacity: 0.6">
                   <span class="icon"><i class="fab fa-github"></i></span>
                   <span>Code (Coming Soon)</span>
                 </a>
@@ -236,6 +234,158 @@
   </div>
 </section>
 <!-- End paper abstract -->
+
+<!-- Pipeline -->
+<section class="section">
+  <div class="container is-max-desktop content">
+    <h2 class="title is-3 has-text-centered">Pipeline</h2>
+    <figure class="has-text-centered">
+      <img src="static/images/paper/pipeline.jpg" alt="Pipeline: plenoptic images, intra- and inter-image correspondences, optimization, reconstruction" style="width: 100%" loading="lazy">
+      <figcaption>The input is a set of raw plenoptic images. Intra-image correspondences give a disparity map per image; inter-image correspondences are found as in classical SfM. Both initialize the reconstruction, then a loop optimizes the intrinsic and extrinsic parameters.</figcaption>
+    </figure>
+    <p class="has-text-justified">The method works directly on the micro-images, without calibration pattern or conversion to subaperture views. Each plenoptic image is matched with itself to obtain a disparity map, which back-projects its pixels to 3D in metric units. The images are matched with each other to register the cameras. Finally, a bundle adjustment refines the intrinsic and extrinsic parameters by minimizing a plenoptic reprojection error.</p>
+  </div>
+</section>
+
+<!-- Camera model -->
+<section class="section hero is-light">
+  <div class="container is-max-desktop content">
+    <h2 class="title is-3 has-text-centered">Camera Model</h2>
+    <figure class="has-text-centered">
+      <img src="static/images/paper/camera_model.png" alt="Camera model: main lens, micro-lens array and sensor, with their parameters" style="width: 100%; max-width: 640px" loading="lazy">
+      <figcaption>Proposed model and parameters of the camera.</figcaption>
+    </figure>
+    <p class="has-text-justified">The main lens is a thin lens that projects the scene to a virtual scene behind it; the micro-lens array (MLA) is an array of pinhole cameras that project this virtual scene onto the sensor. A 3D point \(P\) in camera space is projected through the main lens and the micro-lens \(m\) to the pixel \(p_m\):</p>
+    <p>\[ p_m = \pi_m(P) = (K_m \,|\, 0) \cdot T_m \cdot \Delta\left(K_M \cdot P\right), \]</p>
+    <p class="has-text-justified">where \(K_M\) is the thin-lens projection of the main lens (focal length \(F\)), \(\Delta\) its radial and tangential distortion, \(T_m\) the translation from the main lens to the micro-lens \(m\) (principal point \((t_x, t_y)\) and distance \(F + M\), with \(M\) the distance between the focal plane and the MLA), and \(K_m\) the pinhole projection through the micro-lens, at distance \(s\) from the sensor. The micro-lens centres are deduced from the micro-image centres, since the micro-lens diameter \(D_\lambda\) and the micro-image diameter \(D_\iota\) are related by:</p>
+    <p>\[ \frac{D_\lambda}{D_\iota} = \frac{F + M}{F + M + s}. \]</p>
+  </div>
+</section>
+
+<!-- Disparity and matching distance -->
+<section class="section">
+  <div class="container is-max-desktop content">
+    <h2 class="title is-3 has-text-centered">Disparity and Matching Distance</h2>
+    <div class="columns is-vcentered">
+      <div class="column is-two-fifths">
+        <figure class="has-text-centered">
+          <img src="static/images/paper/disparity.png" alt="Matching distance between corresponding pixels in adjacent micro-images" style="width: 100%; max-width: 260px" loading="lazy">
+          <figcaption>Disparity maps \(\hat d\) are computed from the matching distance \(\mu\) and the micro-image diameter \(D_\iota\).</figcaption>
+        </figure>
+      </div>
+      <div class="column">
+        <p class="has-text-justified">The first step estimates a disparity map for each image, by matching pixels in neighbouring micro-images, without any knowledge of the camera parameters. The <i>matching distance</i> of a pixel \(p\) is the distance to its corresponding pixels \(p_{m_i}\) in the adjacent micro-images:</p>
+        <p>\[ \mu(p) = \lVert p - p_{m_i} \rVert_2 = D_\iota - \hat d(p). \]</p>
+        <p class="has-text-justified">It is the same for all the pixels that see the same virtual point \(P'\), and gives the mathematical disparity \(d(p) = \mu(p) - D_\lambda\): negative when the virtual object lies behind the MLA, positive in front of it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Inverse projection -->
+<section class="section hero is-light">
+  <div class="container is-max-desktop content">
+    <h2 class="title is-3 has-text-centered">Inverse Projection</h2>
+    <figure class="has-text-centered">
+      <img src="static/images/paper/inverse_projection.png" alt="Relation between matching distance, virtual object depth and representative pixel" style="width: 100%; max-width: 640px" loading="lazy">
+      <figcaption>Relation between matching distance, virtual object's depth and representative pixel.</figcaption>
+    </figure>
+    <p class="has-text-justified">As in a rectified stereo pair, the matching distance is inversely proportional to the distance between the virtual point \(P'\) and the MLA: \(P'_z = s D_\lambda / d(p)\). Since every step of the plenoptic projection is invertible, a pixel and its matching distance give back the 3D point in the camera frame, in metric units:</p>
+    <p>\[ P = \pi_m^{-1}\left(p_m, \mu(p_m)\right) = K_M^{-1} \cdot \Delta^{-1}\left( T_m^{-1} \cdot \begin{pmatrix} \frac{s D_\lambda}{d(p_m)} K_m^{-1} \cdot p_m \\ 1 \end{pmatrix} \right). \]</p>
+    <p class="has-text-justified">The disparity maps thus give coarse intrinsic parameters and an initial point cloud for each camera, without converting the images to subaperture views.</p>
+  </div>
+</section>
+
+<!-- Inter-image correspondences -->
+<section class="section">
+  <div class="container is-max-desktop content">
+    <h2 class="title is-3 has-text-centered">Inter-Image Correspondences</h2>
+    <p class="has-text-justified">Features (SIFT) are matched across the plenoptic images, either directly in the micro-images, after masking their borders, or in total-focus views rendered with <a href="https://lisa-vr.github.io/PlenoRVS/" target="_blank">PlenoRVS</a> and converted back to micro-images. A 3D point is seen in several micro-images, so a pixel usually has several valid matches. Each match is therefore replaced by its <i>representative pixel</i> \(p_0\): the projection of the point closest to the centre of its micro-lens, found from the virtual point \(P'\) in hexagonal coordinates of the MLA. Duplicated matches then collapse to one.</p>
+    <p class="has-text-justified">For initialization, the main-lens focal length is set to its specification, and \(M\) and \(s\) are estimated from the disparity of two points at known depths. The matched features of each camera are back-projected to 3D, and the cameras are registered one after the other by a rigid transform between their point clouds (RANSAC and SVD).</p>
+  </div>
+</section>
+
+<!-- Reprojection and plenoptic reprojection -->
+<section class="section hero is-light">
+  <div class="container is-max-desktop content">
+    <h2 class="title is-3 has-text-centered">Reprojection and Plenoptic Reprojection</h2>
+    <p class="has-text-justified">A point is projected in many micro-images: checking the classical reprojection error \(R_{err}(p, p') = \lVert p - p' \rVert_2\) in all of them would be expensive and would not ensure that the disparity stays consistent. Instead, the point is reprojected to its representative micro-image \(m_0\) only, and its matching distance is compared with the measured one. The <i>plenoptic reprojection error</i> adds a disparity error \(D_{err}(\mu, \mu') = \lvert \mu - \mu' \rvert\) to the reprojection error:</p>
+    <p>\[ err\left((p, \mu), (p', \mu')\right) = \lvert p_x - p'_x \rvert + \lvert p_y - p'_y \rvert + \alpha \lvert \mu - \mu' \rvert. \]</p>
+    <p class="has-text-justified">If the point is well projected in one micro-image and its disparity is right, it is correctly projected in all the micro-images that see it.</p>
+  </div>
+</section>
+
+<!-- Optimization -->
+<section class="section">
+  <div class="container is-max-desktop content">
+    <h2 class="title is-3 has-text-centered">Optimization</h2>
+    <p class="has-text-justified">A bundle adjustment minimizes the plenoptic reprojection error over all the observations:</p>
+    <p>\[ E = \sum_i err\left( (p_i, \mu_i), \left(\pi_{m_0}(P_i), \mu(\pi_{m_0}(P_i))\right) \right). \]</p>
+    <p class="has-text-justified">It optimizes, for each camera, four distances \((M, s, t_x, t_y)\), five distortion coefficients and the six pose parameters, together with the 3D points. The loop alternates bundle adjustment, outlier removal and an update of the weight \(\alpha\):</p>
+    <p>\[ \alpha = \min\left(\alpha_0, \max\left(R_{err}, 2 D_{err}^2\right)\right). \]</p>
+    <p class="has-text-justified">A high \(\alpha\) ties the parameters to the initial, noisy disparity maps; a low one lets them degenerate and project every point to the micro-lens centres. The adaptive weight keeps the disparity error under 2 pixels and relaxes it below 1 pixel, the expected accuracy of the disparity maps.</p>
+  </div>
+</section>
+
+<!-- Results -->
+<section class="section hero is-light">
+  <div class="container is-max-desktop content">
+    <h2 class="title is-3 has-text-centered">Results</h2>
+
+    <h3 class="title is-4">Camera poses</h3>
+    <p class="has-text-justified">The method was evaluated on three natural datasets, captured by cameras on robotic stages (±0.1 mm), and two synthetic ones.</p>
+    <table class="table is-narrow results-table">
+      <thead><tr><th>Dataset</th><th>Relative position error (%)</th><th>Absolute position error (mm)</th><th>Average rotation error (°)</th></tr></thead>
+      <tbody>
+        <tr><td>Fujita</td><td>0.98</td><td>/</td><td>/</td></tr>
+        <tr><td>Rabbit</td><td>0.99</td><td>3.51</td><td>/</td></tr>
+        <tr><td>TBG</td><td>1.7</td><td>14.5</td><td>/</td></tr>
+        <tr><td>Shapes</td><td>9.6</td><td>14.1</td><td>4.6</td></tr>
+        <tr><td>Cubes</td><td>7.7</td><td>26.9</td><td>1.4</td></tr>
+      </tbody>
+    </table>
+    <p class="has-text-justified">The relative position error stays around 1% on the natural datasets. The metric error is about 10% of the largest distance between two cameras: the scale of the scene is only constrained by the main-lens focal length, so a small error on it scales the reconstruction.</p>
+
+    <h3 class="title is-4">Parallel cameras</h3>
+    <figure class="has-text-centered">
+      <img src="static/images/paper/parallel_cameras.jpg" alt="Camera positions recovered by the proposed method, and COLMAP's failure on the same images" style="width: 100%; max-width: 520px" loading="lazy">
+      <figcaption>(a) Positions of the seven parallel plenoptic cameras recovered by our method. (b) COLMAP fails on the corresponding subaperture images: all the cameras end up in the same plane.</figcaption>
+    </figure>
+
+    <h3 class="title is-4">Comparison with a 3D scan</h3>
+    <figure class="has-text-centered">
+      <img src="static/images/paper/scan_comparison.jpg" alt="Reconstructed point cloud compared with a 3D scan" style="width: 100%" loading="lazy">
+      <figcaption>Point cloud reconstructed from seven parallel plenoptic images, compared with a Photoneo PhoXi 3D scan. For each view: the scan aligned with the point cloud (top left), the coloured point cloud (top right), the Hausdorff distance to the scan (bottom left) and the classical reprojection error (bottom right).</figcaption>
+    </figure>
+
+    <h3 class="title is-4">Comparison with COLMAP and LiFCal</h3>
+    <figure class="has-text-centered">
+      <img src="static/images/paper/comparison.jpg" alt="Point clouds and camera positions from COLMAP, LiFCal and the proposed method" style="width: 100%" loading="lazy">
+      <figcaption>Point cloud and camera positions on TBG, where all the cameras are parallel: (a) COLMAP, (b) LiFCal, (c) ours with matches in subaperture views, (d) ours with matches in micro-images.</figcaption>
+    </figure>
+    <p class="has-text-justified">COLMAP, like all classical SfM, cannot resolve the forward axis when the cameras are parallel. The disparity of the plenoptic images resolves it, and matching in the micro-images produces fewer flying points than matching in subaperture views.</p>
+  </div>
+</section>
+
+<!-- Datasets -->
+<section class="section">
+  <div class="container is-max-desktop content">
+    <h2 class="title is-3 has-text-centered">Datasets</h2>
+    <figure class="has-text-centered">
+      <img src="static/images/paper/datasets_table.jpg" alt="Specifications of the datasets" style="width: 100%" loading="lazy">
+      <figcaption>Specifications of the datasets. \(D_\iota\): micro-image diameter, \(F\): main-lens focal length, \(X_{min/max}\): nearest and farthest objects, \(c_{min/max}\): smallest and largest distance between two cameras.</figcaption>
+    </figure>
+    <ul>
+      <li>Fujita (Raytrix R5): <a href="https://www.fujii.nuee.nagoya-u.ac.jp/multiview-data/" target="_blank">Nagoya University multiview data</a></li>
+      <li>Rabbit (Raytrix R8): <a href="https://zenodo.org/records/5054213" target="_blank">RabbitStamp Test Sequence</a></li>
+      <li>Temple Boat Giant (Raytrix R8 and R32): <a href="https://zenodo.org/records/12547599" target="_blank">TempleBoatGiant Linear Motion and Grid</a></li>
+      <li>3D scan (Raytrix R32 and R8, Photoneo PhoXi S): <a href="https://zenodo.org/records/14728848" target="_blank">Boat</a></li>
+      <li>Shapes and Cubes (synthetic): <a href="https://zenodo.org/records/14728982" target="_blank">Plenoptic 2.0 synthetic datasets</a>, rendered with the <a href="https://github.com/Arne-Petersen/Plenoptic-Simulation" target="_blank">plenoptic Blender add-on</a></li>
+      <li>Odometry: <a href="https://plenopticodometrydataset.github.io/" target="_blank">plenoptic odometry dataset</a></li>
+    </ul>
+    <p>All of LISA-VR's datasets are in the <a href="https://zenodo.org/communities/lisavr" target="_blank">LISA-VR Zenodo community</a>.</p>
+  </div>
+</section>
 
 <!-- Acknowledgments -->
 <section class="section" id="Acknowledgments">
