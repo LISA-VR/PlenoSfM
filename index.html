@@ -361,9 +361,9 @@
     <h3 class="title is-4">Comparison with COLMAP and LiFCal</h3>
     <figure class="has-text-centered">
       <img src="static/images/paper/comparison.jpg" alt="Point clouds and camera positions from COLMAP, LiFCal and the proposed method" style="width: 100%" loading="lazy">
-      <figcaption>Point cloud and camera positions on TBG, where all the cameras are parallel: (a) COLMAP, (b) LiFCal, (c) ours with matches in subaperture views, (d) ours with matches in micro-images.</figcaption>
+      <figcaption>Point cloud and camera positions on TBG, where all the cameras are parallel: (a) COLMAP, (b) <a href="https://lifcal.github.io/" target="_blank">LiFCal</a>, (c) ours with matches in subaperture views, (d) ours with matches in micro-images.</figcaption>
     </figure>
-    <p class="has-text-justified">COLMAP, like all classical SfM, cannot resolve the forward axis when the cameras are parallel. The disparity of the plenoptic images resolves it, and matching in the micro-images produces fewer flying points than matching in subaperture views.</p>
+    <p class="has-text-justified">COLMAP, like all classical SfM, cannot resolve the forward axis when the cameras are parallel. Plenoptic methods, <a href="https://lifcal.github.io/" target="_blank">LiFCal</a> and ours, resolve it thanks to the disparity of the plenoptic images, and matching in the micro-images produces fewer flying points than matching in subaperture views.</p>
   </div>
 </section>
 
