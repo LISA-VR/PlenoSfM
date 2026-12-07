@@ -223,10 +223,20 @@
 <!-- Teaser -->
 <section class="section">
   <div class="container is-max-desktop content">
-    <figure class="has-text-centered">
-      <video src="static/videos/fujita_pointcloud.mp4" autoplay muted loop playsinline preload="metadata" style="width: 100%"></video>
-      <figcaption>Fujita: camera positions (red) and point cloud recovered from raw plenoptic images.</figcaption>
-    </figure>
+    <div class="columns is-vcentered">
+      <div class="column">
+        <figure class="has-text-centered">
+          <video src="static/videos/fujita_plenoptic.mp4" autoplay muted loop playsinline preload="metadata" style="width: 100%"></video>
+          <figcaption>Raw plenoptic images of Fujita (Raytrix R5), captured by a camera moving along an arc.</figcaption>
+        </figure>
+      </div>
+      <div class="column">
+        <figure class="has-text-centered">
+          <video src="static/videos/fujita_pointcloud.mp4" autoplay muted loop playsinline preload="metadata" style="width: 100%"></video>
+          <figcaption>Recovered camera positions (red) and point cloud.</figcaption>
+        </figure>
+      </div>
+    </div>
   </div>
 </section>
 <!-- End teaser -->
@@ -342,22 +352,6 @@
 <section class="section hero is-light">
   <div class="container is-max-desktop content">
     <h2 class="title is-3 has-text-centered">Results</h2>
-
-    <h3 class="title is-4">Fujita</h3>
-    <div class="columns is-vcentered">
-      <div class="column">
-        <figure class="has-text-centered">
-          <video src="static/videos/fujita_plenoptic.mp4" autoplay muted loop playsinline preload="metadata" style="width: 100%"></video>
-          <figcaption>Raw plenoptic images of Fujita (Raytrix R5), captured by a camera moving along an arc.</figcaption>
-        </figure>
-      </div>
-      <div class="column">
-        <figure class="has-text-centered">
-          <video src="static/videos/fujita_pointcloud.mp4" autoplay muted loop playsinline preload="metadata" style="width: 100%"></video>
-          <figcaption>Recovered camera positions (red) and point cloud.</figcaption>
-        </figure>
-      </div>
-    </div>
 
     <h3 class="title is-4">Camera poses</h3>
     <p class="has-text-justified">The method was evaluated on three natural datasets, captured by cameras on robotic stages (±0.1 mm), and two synthetic ones.</p>
